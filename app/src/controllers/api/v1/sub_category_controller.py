@@ -21,6 +21,7 @@ from app.src.filters.sub_category_filters import SubCategoryFilter
 from app.src.models.product_template_model import ProductTemplateModel
 from app.src.validators.sub_category_validator import validate_unique_code
 from app.src.utils.files import delete_file
+from app.src.access_control.authorization.permissions import require_permission
 from app.src.schemas.sub_category_schema import (
     CreateSubCategory, 
     UpdateSubCategory,
@@ -36,7 +37,9 @@ router = APIRouter()
 @router.post("", response_model = ResponseSubCategory, status_code=status.HTTP_201_CREATED)
 def create_sub_category(
     db : DbSession,
-    data : CreateSubCategory = Depends(validate_unique_code)
+    data : CreateSubCategory = Depends(validate_unique_code),
+    current_user = Depends(require_permission("subcategory.create"))
+
 ):
     category = (
         db.query(CategoryModel)
@@ -79,7 +82,8 @@ def create_sub_category(
 @router.get("", response_model = Page[ResponseSubCategory], status_code = status.HTTP_200_OK)
 def read_sub_category(
     db : DbSession,
-    filters : Annotated[SubCategoryFilter, Query()]
+    filters : Annotated[SubCategoryFilter, Query()],
+    current_user= Depends(require_permission("subcategory.read"))
 ):
     sub_category = (
         db.query(SubCategoryModel)
@@ -103,7 +107,8 @@ def read_sub_category(
 def update_sub_category(
     db : DbSession,
     id: int, 
-    data : UpdateSubCategory = Depends(update_sub_category_form)
+    data : UpdateSubCategory = Depends(update_sub_category_form),
+    current_user= Depends(require_permission("subcategory.update"))
 ):
     sub_category = (
         db.query(SubCategoryModel)
@@ -174,7 +179,8 @@ def update_sub_category(
 @router.delete("/{id}", status_code=status.HTTP_200_OK)
 def delete_sub_category(
     db : DbSession,
-    id : int
+    id : int,
+    current_user= Depends(require_permission("subcategory.delete"))
 ):
     sub_category = (
         db.query(SubCategoryModel)

@@ -20,6 +20,7 @@ from app.src.models.suplier_model import SuplierModel
 from app.src.filters.suplier_filters import SuplierFilters
 from app.src.validators.suplier_validator import validate_suplier
 from app.src.utils.files import delete_file
+from app.src.access_control.authorization.permissions import require_permission
 from app.src.schemas.suplier_schema import (
     CreateSuplier, 
     ResponseSuplier, 
@@ -33,7 +34,8 @@ router = APIRouter()
 @router.post("/", response_model=ResponseSuplier, status_code=status.HTTP_201_CREATED)
 def create_suplier(
     db : DbSession,
-    data : CreateSuplier = Depends(validate_suplier)
+    data : CreateSuplier = Depends(validate_suplier),
+    current_user= Depends(require_permission("suplier.create"))
 ):
     brand = (
         db.query(BrandModel)
@@ -77,7 +79,8 @@ def create_suplier(
 @router.get("/", response_model=Page[ResponseSuplier], status_code=status.HTTP_200_OK)
 def read_suplier(
     db : DbSession,
-    filters : Annotated[SuplierFilters, Query()]
+    filters : Annotated[SuplierFilters, Query()],
+    current_user= Depends(require_permission("suplier.read"))
 ):
     suplier = (
         db.query(SuplierModel)
@@ -98,7 +101,8 @@ def read_suplier(
 def update_suplier(
     db : DbSession,
     id : int, 
-    data : CreateSuplier = Depends(create_suplier_form)
+    data : CreateSuplier = Depends(create_suplier_form),
+    current_user= Depends(require_permission("suplier.update"))
 ):
     suplier = (
         db.query(SuplierModel)
@@ -163,7 +167,8 @@ def update_suplier(
 @router.delete("/{id}", status_code=status.HTTP_200_OK)
 def delete_suplier(
     db : DbSession,
-    id : int
+    id : int,
+    current_user= Depends(require_permission("suplier.delete"))
 ):
     suplier = (
         db.query(SuplierModel)

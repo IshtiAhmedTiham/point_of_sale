@@ -57,14 +57,13 @@ def create_user_form(
     )
 
 
-
 class ResponseUser(BaseModel):
     id : int
     name : str
     email : EmailStr
     password : str
     confirm_password : str
-    role : str
+    role_id : int
     branch : str
     phone : str
     address : str

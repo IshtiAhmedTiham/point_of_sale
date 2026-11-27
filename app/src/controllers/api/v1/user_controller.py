@@ -23,6 +23,9 @@ from app.src.services.user.create_email_service import send_user_email
 from app.src.services.user.update_email_service import send_user_email_for_update
 from app.src.services.user.delete_email_service import send_user_email_for_delete
 from app.src.utils.files import delete_file
+from app.src.utils.hash_password import hash_password
+from app.src.models.roles_model import RolesModel
+from app.src.access_control.authorization.permissions import require_permission
 from app.src.schemas.user_schema import (
     CreateUser, 
     ResponseUser, 
@@ -37,7 +40,8 @@ router = APIRouter()
 def create_user(
     db : DbSession,
     background_task:BackgroundTasks, 
-    data : CreateUser = Depends(validate_user)
+    data : CreateUser = Depends(validate_user),
+    current_user= Depends(require_permission("user.create"))
 ):
     if not data.password == data.confirm_password:
         raise HTTPException(
@@ -45,12 +49,16 @@ def create_user(
             detail = "Password not match"
         )
 
+    password = hash_password(data.password)
+
+    role = db.query(RolesModel).filter(RolesModel.name == data.role).first()
+
     user = UserModel(
         name = data.name,
         email = data.email,
-        password = data.password,
+        password = password,
         confirm_password = data.confirm_password,
-        role = data.role,
+        role_id = role.id,
         branch = data.branch,
         phone = data.phone,
         address = data.address,
@@ -77,7 +85,8 @@ def create_user(
 @router.get("/", response_model=Page[ResponseUser], status_code=status.HTTP_200_OK)
 def read_user(
     db : DbSession,
-    filters : Annotated[UserFilters, Query()]
+    filters : Annotated[UserFilters, Query()],
+    current_user= Depends(require_permission("user.read"))
 ):
     suplier = (
         db.query(UserModel)
@@ -99,7 +108,8 @@ def update_user(
     db : DbSession,
     background_task : BackgroundTasks, 
     id : int, 
-    data : CreateUser = Depends(create_user_form)
+    data : CreateUser = Depends(create_user_form),
+    current_user= Depends(require_permission("user.update"))
 ):
     if data.password != data.confirm_password:
         raise HTTPException(
@@ -124,15 +134,26 @@ def update_user(
             detail="User not found"
         )
 
+
+    role = (db.query(RolesModel).filter(RolesModel.name == data.name).first())
+    
+    if not role:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="role not found"
+        )
+
     old_file_path = cast(str, user.image)
     new_file_path = cast(str, data.image)
 
     try:
-        updated_data = data.model_dump(exclude={"image"})
+        updated_data = data.model_dump(exclude={"image", "password", "role"})
         for key, value in updated_data.items():
             setattr(user, key, value)
 
         user.updated_at = datetime.now(timezone.utc)
+        user.role_id = role.id
+        user.password = hash_password(data.password)
 
         if new_file_path:
             user.image = new_file_path
@@ -161,7 +182,8 @@ def update_user(
 def delete_user(
     db : DbSession,
     background_task : BackgroundTasks, 
-    id: int
+    id: int,
+    current_user= Depends(require_permission("user.delete"))
 ):
     user = (
         db.query(UserModel)

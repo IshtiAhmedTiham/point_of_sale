@@ -2,7 +2,7 @@ import os
 from typing import Annotated, cast
 from datetime import datetime, timezone
 
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import selectinload
 from fastapi_pagination import Page, Params
 from fastapi_pagination.ext.sqlalchemy import paginate
 from fastapi import (
@@ -14,7 +14,7 @@ from fastapi import (
     BackgroundTasks
 )
 
-from app.src.config.database import get_db, DbSession
+from app.src.config.database import DbSession
 from app.src.models.brand_model import BrandModel
 from app.src.models.suplier_model import SuplierModel
 from app.src.filters.brand_filters import BrandFilters
@@ -24,6 +24,7 @@ from app.src.services.brand.create_email_service import send_brand_email
 from app.src.services.brand.update_email_service import send_brand_email_for_update
 from app.src.services.brand.delete_email_service import send_brand_email_for_delete
 from app.src.utils.files import delete_file
+from app.src.access_control.authorization.permissions import require_permission
 from app.src.schemas.brand_schema import (
     CreateBrand, 
     ResponseBrand, 
@@ -39,6 +40,7 @@ def create_brand(
     db : DbSession,
     background_tasks : BackgroundTasks, 
     data : CreateBrand = Depends(validators), 
+    current_user= Depends(require_permission("brand.create"))
 ):
     brand = BrandModel(
         name = data.name,
@@ -68,7 +70,8 @@ def create_brand(
 @router.get("/", response_model=Page[ResponseBrand], status_code=status.HTTP_200_OK)
 def read_brand(
     db : DbSession,
-    filters : Annotated[BrandFilters, Query()]
+    filters : Annotated[BrandFilters, Query()],
+    current_user= Depends(require_permission("brand.read"))
 ):
     brand = (
         db.query(BrandModel)
@@ -91,8 +94,10 @@ def update_brand(
     db : DbSession,
     background_tasks : BackgroundTasks, 
     id : int, 
-    data : CreateBrand = Depends(create_brand_form)  
+    data : CreateBrand = Depends(create_brand_form),
+    current_user= Depends(require_permission("brand.update"))
 ):
+    
     brand = (
         db.query(BrandModel)
         .filter(
@@ -110,8 +115,10 @@ def update_brand(
             detail = "Data not found"
         )
 
+
     old_logo = cast(str, brand.logo)
     new_logo = cast(str, data.logo)
+
 
     try:
         update_data = data.model_dump(exclude={"logo"})
@@ -141,7 +148,8 @@ def update_brand(
 def delete_brand(
     db : DbSession,
     background_task : BackgroundTasks, 
-    id : int 
+    id : int,
+    current_user= Depends(require_permission("brand.delete"))
 ):
     brand = (
         db.query(BrandModel)

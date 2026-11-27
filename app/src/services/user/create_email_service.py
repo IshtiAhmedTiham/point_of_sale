@@ -44,7 +44,7 @@ def send_user_email(user):
     body = body.replace("{{ user.name }}", user.name)
     body = body.replace("{{ user.email }}", user.email)
     body = body.replace("{{ user.phone }}", user.phone)
-    body = body.replace("{{ user.role }}", user.role)
+    # body = body.replace("{{ user.role }}", user.role_id)
     body = body.replace("{{ user.status }}", user.status)
 
     return send_email(

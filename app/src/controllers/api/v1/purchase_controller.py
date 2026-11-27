@@ -19,6 +19,7 @@ from app.src.models.purchase_stock_model import PurchaseStockModel
 from app.src.models.purchase_order_model import PurchaseOrderModel
 from app.src.models.purchase_billing_model import PurchaseBillingModel
 from app.src.models.product_template_model import ProductTemplateModel
+from app.src.access_control.authorization.permissions import require_permission
 from app.src.schemas.purchase_shema import (
     CreatePurchase,
     ResponsePurchase,
@@ -31,7 +32,8 @@ router = APIRouter()
 @router.post("", response_model=ResponsePurchase, status_code=status.HTTP_201_CREATED)
 def create_purchase(
     data : CreatePurchase = Depends(create_purchase_form),
-    db : Session = Depends(get_db)
+    db : Session = Depends(get_db),
+    current_user= Depends(require_permission("purchase.create"))
 ):
     suplier = (
         db.query(SuplierModel)
@@ -129,7 +131,10 @@ def create_purchase(
 
 
 @router.get("", response_model=Page[ResponsePurchase], status_code=status.HTTP_200_OK)
-def read_purchase(db : DbSession):
+def read_purchase(db : DbSession,
+    current_user = Depends(require_permission("purchase.read"))
+):
+
     purchase = (
         db.query(PurchaseOrderModel)
         .filter(PurchaseOrderModel.deleted_at.is_(None))
@@ -148,7 +153,8 @@ def read_purchase(db : DbSession):
 def update_purchase(
     db : DbSession,
     id : int,
-    data : CreatePurchase = Depends(create_purchase_form)
+    data : CreatePurchase = Depends(create_purchase_form),
+    current_user= Depends(require_permission("purchase.delete"))
 ):
     suplier = (
         db.query(SuplierModel)

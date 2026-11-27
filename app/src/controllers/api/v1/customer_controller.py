@@ -23,6 +23,7 @@ from app.src.services.customer.create_email_service import send_customer_email
 from app.src.services.customer.update_email_service import send_customer_email_for_update
 from app.src.services.customer.delete_email_service import send_customer_email_for_delete
 from app.src.utils.files import delete_file
+from app.src.access_control.authorization.permissions import require_permission
 from app.src.schemas.customer_schema import (
     CreateCustomer, 
     CustomerResponse, 
@@ -37,7 +38,8 @@ router = APIRouter()
 def create_customer(
      db : DbSession,
     background_task : BackgroundTasks, 
-    data : CreateCustomer = Depends(validators)
+    data : CreateCustomer = Depends(validators),
+    current_user= Depends(require_permission("customer.create"))
 ):
     customer = CustomerModel(
         name = data.name,
@@ -69,7 +71,8 @@ def create_customer(
 @router.get("/", response_model=Page[CustomerResponse], status_code=status.HTTP_200_OK)
 def read_customer(
      db : DbSession,
-    filters : Annotated[CustomerFilter, Query()] 
+    filters : Annotated[CustomerFilter, Query()],
+    current_user= Depends(require_permission("customer.read"))
 ):
     customer = (
         db.query(CustomerModel)
@@ -97,7 +100,8 @@ def update_customer(
      db : DbSession,
     background_task : BackgroundTasks, 
     id: int, 
-    data : CreateCustomer = Depends(create_customer_form)
+    data : CreateCustomer = Depends(create_customer_form),
+    current_user= Depends(require_permission("customer.update"))
 ):
     customer = (
         db.query(CustomerModel)
@@ -148,8 +152,9 @@ def update_customer(
 def delete_customer(
     db : DbSession,
     background_task : BackgroundTasks, 
-    id : int
-):
+    id : int,
+    current_user= Depends(require_permission("customer.delete")
+)):
     customer = (
         db.query(CustomerModel)
         .filter(

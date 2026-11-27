@@ -21,6 +21,7 @@ from app.src.models.sub_category_model import SubCategoryModel
 from app.src.models.product_template_model import ProductTemplateModel
 from app.src.validators.category_validator import validate_unique_code
 from app.src.utils.files import delete_file
+from app.src.access_control.authorization.permissions import require_permission
 from app.src.schemas.category_schema import (
     CreateCategory, 
     UpdateCategory,
@@ -36,7 +37,8 @@ router = APIRouter()
 @router.post("/", response_model=CategoryResponse, status_code=status.HTTP_201_CREATED)
 def create_category(
     db : DbSession,
-    data : CreateCategory = Depends(validate_unique_code) 
+    data : CreateCategory = Depends(validate_unique_code),
+    current_user= Depends(require_permission("category.create"))
 ):
     category = CategoryModel(
         name = data.name,
@@ -64,7 +66,8 @@ def create_category(
 @router.get("/", response_model=Page[CategoryResponse], status_code=status.HTTP_200_OK)
 def read_category(
     db : DbSession,
-    filters : Annotated[CategoryFilter,Query()]
+    filters : Annotated[CategoryFilter,Query()],
+    current_user= Depends(require_permission("category.read"))
 ):
     category = (
         db.query(CategoryModel)
@@ -86,7 +89,8 @@ def read_category(
 def update_category(
     db : DbSession,
     id : int, 
-    data : UpdateCategory = Depends(update_category_form)
+    data : UpdateCategory = Depends(update_category_form),
+    current_user= Depends(require_permission("category.update"))
 ):
     category = (
         db.query(CategoryModel)
@@ -137,7 +141,8 @@ def update_category(
 @router.delete("/{id}", status_code=status.HTTP_200_OK)
 def delete_category(
     db : DbSession,
-    id : int
+    id : int,
+    current_user= Depends(require_permission("category.delete"))
 ):
     category = (
         db.query(CategoryModel)

@@ -44,7 +44,7 @@ def send_user_email_for_delete(user):
     body = body.replace("{{ user.name }}", user.name)
     body = body.replace("{{ user.email }}", user.email)
     body = body.replace("{{ user.phone }}", user.phone)
-    body = body.replace("{{ user.role }}", user.role)
+    # body = body.replace("{{ user.role }}", user.role)
     
     deleted_at = user.deleted_at.strftime("%d %B %Y, %I:%M %p")
     body = body.replace("{{ deleted_at }}", deleted_at)

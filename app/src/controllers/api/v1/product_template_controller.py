@@ -22,6 +22,7 @@ from app.src.models.product_template_model import ProductTemplateModel
 from app.src.filters.product_template_filters import ProductTemplateFilters
 from app.src.validators.product_template_validator import validate_unique_code
 from app.src.utils.files import delete_file
+from app.src.access_control.authorization.permissions import require_permission
 from app.src.schemas.product_template_schema import (
     CreateProductTemplate, 
     ResponseProductTemplate, 
@@ -35,7 +36,8 @@ router = APIRouter()
 @router.post("/", response_model=ResponseProductTemplate, status_code=status.HTTP_201_CREATED)
 def create_product_template(
     db : DbSession,
-    data : CreateProductTemplate = Depends(validate_unique_code)
+    data : CreateProductTemplate = Depends(validate_unique_code),
+    current_user= Depends(require_permission("producttemplate.create"))
 ):
     category = (
         db.query(CategoryModel)
@@ -113,7 +115,8 @@ def create_product_template(
 @router.get("/", response_model=Page[ResponseProductTemplate], status_code=status.HTTP_200_OK)
 def read_product_template(
     filters : Annotated[ProductTemplateFilters, Query()], 
-    db : Session = Depends(get_db)
+    db : Session = Depends(get_db),
+    current_user= Depends(require_permission("producttemplate.read"))
 ):
     product_template = (
         db.query(ProductTemplateModel)
@@ -134,7 +137,8 @@ def read_product_template(
 def update_product_template(
     db : DbSession,
     id : int, 
-    data : CreateProductTemplate = Depends(create_product_template_form)
+    data : CreateProductTemplate = Depends(create_product_template_form),
+    current_user= Depends(require_permission("producttemplate.update"))
 ):
     product_template = (
         db.query(ProductTemplateModel)
@@ -241,8 +245,9 @@ def update_product_template(
 @router.delete("/{id}", status_code=status.HTTP_200_OK)
 def delete_product_template(
     db : DbSession, 
-    id : int
-):
+    id : int,
+    current_user= Depends(require_permission("producttemplate.delete")
+)):
     product_template = (
         db.query(ProductTemplateModel)
         .filter(
