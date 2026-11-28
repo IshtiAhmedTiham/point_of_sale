@@ -1,38 +1,40 @@
-function routeSection(hash) {
-    const path = (hash || "#/").split("?")[0].replace(/\/$/, "")
-
-    if (!path || path === "#") return "#/"
-
-    const section = path.split("/")[1]
-    return section ? `#/${section}` : "#/"
-}
+import { logout } from "../pages/access_control/logout.js"
 
 export async function sidebar(){
-    let containerId = document.getElementById("sidebar-container")
-    let response = await fetch("./././components/sidebar.html")
+    const container = document.getElementById("sidebar-container")
+    const response = await fetch("./components/sidebar.html")
 
-    containerId.innerHTML = await response.text()
+    container.innerHTML = await response.text()
 
-    const links = Array.from(containerId.querySelectorAll("[data-route]"))
+    const paths = Array.from(container.querySelectorAll("[data-route]"))
 
     function setActive() {
-        const activeRoute = routeSection(window.location.hash)
+        const currentHash = window.location.hash || "#/";
 
-        links.forEach((link) => {
-            const item = link.closest(".nav-item")
-            if (!item) return
+        paths.forEach((link) => {
+            const item = link.closest(".nav-item");
+            if (!item) return;
 
-            const isActive = link.dataset.route === activeRoute
-            item.classList.toggle("active", isActive)
+            const isActive = link.dataset.route === currentHash;
+            item.classList.toggle("active", isActive);
 
             if (isActive) {
-                link.setAttribute("aria-current", "page")
+                link.setAttribute("aria-current", "page");
             } else {
-                link.removeAttribute("aria-current")
+                link.removeAttribute("aria-current");
             }
         })
     }
 
+        
+    const logoutBtn = document.getElementById("logout-btn")
+    
+    console.log(logoutBtn)
+    logoutBtn.addEventListener("click", (event) => {
+        event.preventDefault()
+        logout()
+    })
+    
     window.addEventListener("hashchange", setActive)
     setActive()
 }

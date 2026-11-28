@@ -9,9 +9,12 @@ import { userPage } from "./pages/user/userList.js"
 import { suplierPage } from "./pages/suplier/suplierList.js"
 import { purchasePage } from "./pages/purchase/purchaseList.js"
 import { productTemplatePage } from "./pages/productTemplate/productTemplateList.js"
+import { LoginPage } from "./pages/access_control/login.js"
 
 export const routes = {
     "#/" : dashboardContent,
+    "#/login" : LoginPage,
+    "#/dashboard" : dashboardContent, 
     "#/category" : categoryPage,
     "#/category/create" : categoryCreatePage,
     "#/subcategory" : subCategoryPage,

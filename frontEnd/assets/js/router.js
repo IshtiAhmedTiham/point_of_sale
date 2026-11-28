@@ -10,31 +10,75 @@ import { productTemplateUpdatePage } from "./pages/productTemplate/productTempla
 import { routes } from "./routes.js"
 
 const updateRoutes = [
-    { prefix: "#/category/update", page: categoryUpdatePage },
-    { prefix: "#/subcategory/update", page: subCategoryUpdatePage },
-    { prefix: "#/brand/update", page: brandUpdatePage },
-    { prefix: "#/customer/update", page: customerUpdatePage },
-    { prefix: "#/user/update", page: userUpdatePage },
-    { prefix: "#/suplier/update", page: suplierUpdatePage },
-    { prefix: "#/purchase/update", page: purchaseUpdatePage },
-    { prefix: "#/product_template/update", page: productTemplateUpdatePage }
+    { 
+        prefix: "#/category/update", 
+        page: categoryUpdatePage 
+    },
+    { 
+        prefix: "#/subcategory/update", 
+        page: subCategoryUpdatePage 
+    },
+    { 
+        prefix: "#/brand/update", 
+        page: brandUpdatePage 
+    },
+    { 
+        prefix: "#/customer/update", 
+        page: customerUpdatePage 
+    },
+    { 
+        prefix: "#/user/update", 
+        page: userUpdatePage 
+    },
+    { 
+        prefix: "#/suplier/update", 
+        page: suplierUpdatePage 
+    },
+    { 
+        prefix: "#/purchase/update", 
+        page: purchaseUpdatePage 
+    },
+    { 
+        prefix: "#/product_template/update", 
+        page: productTemplateUpdatePage 
+    }
 ]
 
 export function initRouter() {
+
     function render() {
-        const hash = window.location.hash || "#/"
+        const token = localStorage.getItem("token");
+        let hash = window.location.hash;
 
-        const updateRoute = updateRoutes.find(({ prefix }) => hash.startsWith(prefix))
-
-        if (updateRoute) {
-            const params = new URLSearchParams(hash.split("?")[1] ?? "")
-            return updateRoute.page(params)
+        if (!hash) {
+            hash = token ? "#/dashboard" : "#/login";
+            window.location.hash = hash;
+            return;
         }
 
-        const page = routes[hash] || dashboardContent
+        if (!token && hash !== "#/login") {
+            window.location.hash = "#/login";
+            return;
+        }
+
+        if (token && hash === "#/login") {
+            window.location.hash = "#/dashboard";
+            return;
+        }
+
+        const updateRoute = updateRoutes.find(({ prefix }) =>
+            hash.startsWith(prefix)
+        );
+
+        if (updateRoute) {
+            const params = new URLSearchParams(hash.split("?")[1] ?? "");
+            return updateRoute.page(params);
+        }
+
+        const page = routes[hash] || dashboardContent;
         page()
     }
 
-    window.addEventListener("hashchange", render)
-    render()
+    window.addEventListener("hashchange", render);
+    render();
 }
