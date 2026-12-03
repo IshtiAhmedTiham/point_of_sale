@@ -6,13 +6,21 @@ export async function categoryCreatePage() {
 
     let form = document.getElementById("submitForm")
 
+    const token = localStorage.getItem("token")
+
     form.addEventListener("submit", async (event) => {
         event.preventDefault()
+
+        if (!token) {
+            alert("No authentication token found");
+            return;
+        }
 
         let formData = new FormData(form)
 
         let response = await fetch("http://127.0.0.1:8000/api/v1/category/", {
             method: "POST",
+            headers : {"Authorization" : `Bearer ${token}`},
             body: formData
         })
 

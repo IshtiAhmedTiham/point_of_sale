@@ -48,7 +48,7 @@ export function initRouter() {
 
     function render() {
         const token = localStorage.getItem("token");
-        let hash = window.location.hash;
+        let hash = window.location.hash || "#/";
 
         if (!hash) {
             hash = token ? "#/dashboard" : "#/login";

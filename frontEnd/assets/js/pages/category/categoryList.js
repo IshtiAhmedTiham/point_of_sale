@@ -8,8 +8,10 @@ export async function categoryPage() {
 
     const tbody = document.getElementById("tbody")
 
+    const token =  localStorage.getItem("token")
+
     async function render() {
-        const items = await fetchItems("category")
+        const items = await fetchItems("category", token)
 
         if (!items.length) {
             tbody.innerHTML = `

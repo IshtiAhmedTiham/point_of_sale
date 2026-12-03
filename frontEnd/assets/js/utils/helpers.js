@@ -10,10 +10,20 @@ export function imageCell(path) {
 }
 
 
-export async function fetchItems(section) {
-    const response = await fetch(`${API_BASE}/${section}`)
+export async function fetchItems(section, token) {
+    const response = await fetch(
+        `${API_BASE}/${section}`,
+        {
+            headers : {"Authorization" : `Bearer ${token}`}
+        }
+    )
+
+    if (!response){
+        alert("Your are Not Allow in this module")
+    }
 
     const data = await response.json()
+
     return data.items ?? []
 }
 
